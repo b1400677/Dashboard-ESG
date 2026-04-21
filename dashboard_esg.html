@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XDD Group · ESG Sustainability Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,600&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #F7F3EC;
+  --bg-card: #FFFFFF;
+  --ink: #1A1F2E;
+  --ink-soft: #3F4758;
+  --ink-mute: #7A8194;
+  --line: #E5DFD2;
+  /* E pillar: Forest green */
+  --e-main: #2F6B2F;
+  --e-soft: #C5D9C5;
+  --e-accent: #7BA688;
+  /* S pillar: Warm amber */
+  --s-main: #C8842A;
+  --s-soft: #EFD9B4;
+  --s-accent: #E8A869;
+  /* G pillar: Deep navy */
+  --g-main: #1F3A5C;
+  --g-soft: #B8CDDB;
+  --g-accent: #4A6B8C;
+  --sage: #5E8566;
+  --alert: #B84545;
+  --warn: #D1A845;
+  --coral: #E06C35;
+  --shadow: 0 1px 2px rgba(26,31,46,0.04), 0 4px 16px rgba(26,31,46,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--ink); font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; padding: 24px; }
+.shell { max-width: 1440px; margin: 0 auto; }
+
+.masthead { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1.5px solid var(--ink); gap: 24px; flex-wrap: wrap; }
+.brand { display: flex; flex-direction: column; gap: 4px; }
+.eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--e-main); font-weight: 600; }
+.masthead h1 { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(32px, 4vw, 52px); line-height: 1; letter-spacing: -0.02em; font-style: italic; }
+.masthead h1 .E { color: var(--e-main); font-style: normal; }
+.masthead h1 .S { color: var(--s-main); font-style: normal; }
+.masthead h1 .G { color: var(--g-main); font-style: normal; }
+.subtitle { font-size: 13px; color: var(--ink-soft); margin-top: 6px; max-width: 680px; }
+.company-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; background: var(--ink); color: var(--bg); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; }
+.framework-badge { display: inline-flex; gap: 6px; margin-top: 4px; }
+.framework-badge span { padding: 2px 8px; background: var(--e-soft); color: var(--e-main); font-size: 10px; font-family: 'JetBrains Mono', monospace; font-weight: 600; letter-spacing: 0.03em; }
+.controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.data-status { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-mute); }
+.data-status .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--sage); margin-right: 6px; }
+.btn { font-family: 'Manrope', sans-serif; font-weight: 600; font-size: 13px; padding: 10px 16px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; letter-spacing: 0.01em; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { background: var(--e-main); border-color: var(--e-main); }
+.btn svg { width: 14px; height: 14px; }
+
+.filters { background: var(--bg-card); padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filter-group label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); }
+.filter-group select { font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; padding: 6px 28px 6px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; min-width: 140px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 4l3 3 3-3' stroke='%231A1F2E' stroke-width='1.5' fill='none'/></svg>"); background-repeat: no-repeat; background-position: right 10px center; }
+
+/* =========== 3-PILLAR ESG HERO =========== */
+.esg-pillars { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.pillar { background: var(--bg-card); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 24px; position: relative; overflow: hidden; }
+.pillar::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+.pillar-e::before { background: var(--e-main); }
+.pillar-s::before { background: var(--s-main); }
+.pillar-g::before { background: var(--g-main); }
+.pillar-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.pillar-letter { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 900; font-size: 28px; font-style: italic; color: #FFF; }
+.pillar-e .pillar-letter { background: var(--e-main); }
+.pillar-s .pillar-letter { background: var(--s-main); }
+.pillar-g .pillar-letter { background: var(--g-main); }
+.pillar-title { font-family: 'Fraunces', serif; font-weight: 700; font-size: 20px; font-style: italic; }
+.pillar-subtitle { font-size: 11px; color: var(--ink-mute); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.pillar-score { text-align: center; padding: 12px; background: linear-gradient(135deg, #FAF6EF 0%, #F0EDE5 100%); margin-bottom: 16px; }
+.pillar-e .pillar-score { background: linear-gradient(135deg, #F0F5F0 0%, #E5ECE5 100%); }
+.pillar-s .pillar-score { background: linear-gradient(135deg, #FAF3E8 0%, #F0E8DA 100%); }
+.pillar-g .pillar-score { background: linear-gradient(135deg, #ECF1F6 0%, #DDE5F0 100%); }
+.pillar-score-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 4px; }
+.pillar-score-value { font-family: 'Fraunces', serif; font-weight: 900; font-size: 44px; line-height: 1; font-style: italic; }
+.pillar-e .pillar-score-value { color: var(--e-main); }
+.pillar-s .pillar-score-value { color: var(--s-main); }
+.pillar-g .pillar-score-value { color: var(--g-main); }
+.pillar-score-value .unit { font-size: 20px; color: var(--ink-mute); font-weight: 600; }
+.pillar-score-sub { font-size: 11px; color: var(--ink-soft); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+.pillar-kpis { display: flex; flex-direction: column; gap: 10px; }
+.pillar-kpi { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pillar-kpi:last-child { border-bottom: none; }
+.kpi-name { font-size: 11px; color: var(--ink-soft); font-weight: 500; }
+.kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.kpi-badge { padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; }
+.kpi-badge.good { background: #DEE8E0; color: var(--sage); }
+.kpi-badge.warn { background: #F6EBCD; color: #8B6A15; }
+.kpi-badge.alert { background: #F4DCDC; color: var(--alert); }
+
+/* ============ Charts ============ */
+.chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card { background: var(--bg-card); padding: 20px; border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.chart-card.tall { min-height: 420px; }
+.chart-card.pillar-e { border-top: 3px solid var(--e-main); }
+.chart-card.pillar-s { border-top: 3px solid var(--s-main); }
+.chart-card.pillar-g { border-top: 3px solid var(--g-main); }
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.chart-head h3 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 20px; font-style: italic; }
+.chart-head .note { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-mute); letter-spacing: 0.08em; text-transform: uppercase; }
+.chart-body { flex: 1; position: relative; min-height: 300px; }
+
+/* ============ Targets Tracker (Signature ESG visual) ============ */
+.targets-card { background: var(--bg-card); padding: 20px; border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 20px; }
+.target-row { display: grid; grid-template-columns: 50px 200px 1fr 90px 100px; gap: 12px; align-items: center; padding: 12px 14px; background: #FAF6EF; margin-bottom: 6px; border-left: 4px solid var(--e-main); }
+.target-row.cat-E { border-left-color: var(--e-main); }
+.target-row.cat-S { border-left-color: var(--s-main); }
+.target-row.cat-G { border-left-color: var(--g-main); }
+.target-pillar { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 900; font-size: 16px; font-style: italic; color: #FFF; }
+.target-row.cat-E .target-pillar { background: var(--e-main); }
+.target-row.cat-S .target-pillar { background: var(--s-main); }
+.target-row.cat-G .target-pillar { background: var(--g-main); }
+.target-kpi-name { font-family: 'Fraunces', serif; font-style: italic; font-weight: 700; font-size: 14px; }
+.target-framework { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ink-mute); letter-spacing: 0.04em; margin-top: 2px; }
+.target-progress-bar { height: 20px; background: var(--line); position: relative; overflow: hidden; }
+.target-progress-fill { position: absolute; top: 0; left: 0; height: 100%; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; color: #FFF; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; }
+.target-progress-fill.good { background: var(--sage); }
+.target-progress-fill.warn { background: var(--warn); }
+.target-progress-fill.alert { background: var(--alert); }
+.target-progress-target { position: absolute; top: 0; height: 100%; border-left: 2px dashed var(--ink); }
+.target-status { text-align: center; padding: 3px 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+.target-status.good { background: #DEE8E0; color: var(--sage); }
+.target-status.warn { background: #F6EBCD; color: #8B6A15; }
+.target-years { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-soft); text-align: right; font-weight: 600; }
+
+/* ============ Risk Register ============ */
+.risk-card { background: var(--bg-card); padding: 20px; border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 20px; }
+.risk-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.risk-table thead { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); border-bottom: 1.5px solid var(--ink); }
+.risk-table th { padding: 10px 8px; text-align: left; font-weight: 600; }
+.risk-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+.risk-table .risk-name { font-weight: 600; color: var(--ink); font-family: 'Fraunces', serif; font-style: italic; font-size: 13px; }
+.cat-pill { display: inline-block; padding: 2px 6px; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.04em; }
+.cat-pill.cat-E { background: var(--e-soft); color: var(--e-main); }
+.cat-pill.cat-S { background: var(--s-soft); color: var(--s-main); }
+.cat-pill.cat-G { background: var(--g-soft); color: var(--g-main); }
+.impact-pill { display: inline-block; padding: 2px 6px; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; }
+.impact-pill.low { background: #DEE8E0; color: var(--sage); }
+.impact-pill.medium { background: #F6EBCD; color: #8B6A15; }
+.impact-pill.high { background: #F4DCDC; color: var(--alert); }
+.impact-pill.veryhigh { background: var(--ink); color: #FFF; }
+
+/* Facility scorecard */
+.fac-card { background: var(--bg-card); padding: 20px; border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 20px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table thead { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); border-bottom: 1.5px solid var(--ink); }
+.data-table th { padding: 10px 8px; text-align: left; font-weight: 600; }
+.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+.data-table tr:hover td { background: #FDFAF5; color: var(--ink); }
+.data-table .item-name { font-weight: 600; color: var(--ink); font-family: 'Fraunces', serif; font-style: italic; font-size: 13px; }
+.data-table .num { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+.footer { text-align: center; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-mute); letter-spacing: 0.1em; text-transform: uppercase; }
+.footer em { color: var(--e-main); font-style: italic; font-family: 'Fraunces', serif; text-transform: none; letter-spacing: 0; font-size: 12px; }
+
+@media (max-width: 1000px) {
+  .esg-pillars { grid-template-columns: 1fr; }
+  .chart-grid, .chart-row-2 { grid-template-columns: 1fr; }
+  .target-row { grid-template-columns: 40px 1fr; gap: 8px; }
+  .target-row > *:nth-child(3), .target-row > *:nth-child(4), .target-row > *:nth-child(5) { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  body { padding: 16px; }
+  .masthead { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="eyebrow">Sustainability Reporting · 2023 → 2024 · Net-Zero by 2050</span>
+      <h1><span class="E">E</span><span style="color: var(--ink-mute); font-size: 0.6em;">·</span><span class="S">S</span><span style="color: var(--ink-mute); font-size: 0.6em;">·</span><span class="G">G</span> <em>Performance</em></h1>
+      <p class="subtitle">Scope 1+2+3 GHG emissions · Workforce &amp; safety · Governance · 20 cơ sở sản xuất · 7,990 nhân sự · SBTi 1.5°C aligned.</p>
+      <span class="company-badge">TẬP ĐOÀN XANH ĐÔNG DƯƠNG · XDD GROUP · MANUFACTURING</span>
+      <div class="framework-badge">
+        <span>GHG Protocol</span>
+        <span>GRI</span>
+        <span>ISSB S2</span>
+        <span>TCFD</span>
+        <span>VN Circular 96</span>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="data-status">
+        <span><span class="status-dot"></span>DỮ LIỆU NHÚNG</span>
+        <span>480 emission records · 24 months</span>
+      </div>
+      <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>Refresh</button>
+    </div>
+  </header>
+
+  <section class="filters">
+    <div class="filter-group"><label>Year</label><select id="f-year"><option value="">Tất cả</option><option value="2023">2023 (baseline)</option><option value="2024">2024</option></select></div>
+    <div class="filter-group"><label>Region</label><select id="f-region"><option value="">Tất cả</option><option value="Bắc">Miền Bắc</option><option value="Trung">Miền Trung</option><option value="Nam">Miền Nam</option></select></div>
+    <div class="filter-group"><label>Facility Type</label><select id="f-type"><option value="">Tất cả</option></select></div>
+    <button style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--e-main); text-decoration: underline; cursor: pointer; background: none; border: none; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;" id="resetBtn">↻ Reset</button>
+    <div style="flex: 1;"></div>
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-soft);">Period: <span style="color: var(--e-main); font-weight: 700;">Jan 2023 → Dec 2024</span></div>
+  </section>
+
+  <!-- THREE PILLARS HERO (signature ESG) -->
+  <section class="esg-pillars">
+
+    <!-- E Pillar -->
+    <div class="pillar pillar-e">
+      <div class="pillar-header">
+        <div class="pillar-letter">E</div>
+        <div>
+          <div class="pillar-title">Environmental</div>
+          <div class="pillar-subtitle">Climate · Energy · Water · Waste</div>
+        </div>
+      </div>
+      <div class="pillar-score">
+        <div class="pillar-score-label">Total GHG Emissions 2024</div>
+        <div class="pillar-score-value" id="e-score">—<span class="unit"> ktCO₂e</span></div>
+        <div class="pillar-score-sub" id="e-sub">—</div>
+      </div>
+      <div class="pillar-kpis">
+        <div class="pillar-kpi"><span class="kpi-name">Scope 1 (Direct)</span><span class="kpi-value" id="e-s1">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Scope 2 (Energy)</span><span class="kpi-value" id="e-s2">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Scope 3 (Value chain)</span><span class="kpi-value" id="e-s3">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Renewable energy</span><span class="kpi-value" id="e-renew">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Water consumed</span><span class="kpi-value" id="e-water">—</span></div>
+      </div>
+    </div>
+
+    <!-- S Pillar -->
+    <div class="pillar pillar-s">
+      <div class="pillar-header">
+        <div class="pillar-letter">S</div>
+        <div>
+          <div class="pillar-title">Social</div>
+          <div class="pillar-subtitle">Workforce · D&amp;I · Safety · Training</div>
+        </div>
+      </div>
+      <div class="pillar-score">
+        <div class="pillar-score-label">Total Workforce</div>
+        <div class="pillar-score-value" id="s-score">—</div>
+        <div class="pillar-score-sub" id="s-sub">—</div>
+      </div>
+      <div class="pillar-kpis">
+        <div class="pillar-kpi"><span class="kpi-name">Female employees</span><span class="kpi-value" id="s-female">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Female in management</span><span class="kpi-value" id="s-female-mgmt">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">LTIFR (per 1M hrs)</span><span class="kpi-value" id="s-ltifr">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Turnover rate (Q)</span><span class="kpi-value" id="s-turnover">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Training hrs/employee</span><span class="kpi-value" id="s-training">—</span></div>
+      </div>
+    </div>
+
+    <!-- G Pillar -->
+    <div class="pillar pillar-g">
+      <div class="pillar-header">
+        <div class="pillar-letter">G</div>
+        <div>
+          <div class="pillar-title">Governance</div>
+          <div class="pillar-subtitle">Board · Ethics · Compliance · Disclosure</div>
+        </div>
+      </div>
+      <div class="pillar-score">
+        <div class="pillar-score-label">ESG Disclosure Score</div>
+        <div class="pillar-score-value" id="g-score">—<span class="unit"> %</span></div>
+        <div class="pillar-score-sub" id="g-sub">—</div>
+      </div>
+      <div class="pillar-kpis">
+        <div class="pillar-kpi"><span class="kpi-name">Female directors</span><span class="kpi-value" id="g-female-dir">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Independent directors</span><span class="kpi-value" id="g-indep">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Suppliers audited</span><span class="kpi-value" id="g-suppliers">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Ethics training</span><span class="kpi-value" id="g-ethics">—</span></div>
+        <div class="pillar-kpi"><span class="kpi-name">Corruption incidents YTD</span><span class="kpi-value" id="g-corruption">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Row 1: Emissions trend + breakdown -->
+  <section class="chart-grid">
+    <div class="chart-card tall pillar-e">
+      <div class="chart-head"><h3>GHG Emissions Trend · Scope 1+2+3</h3><span class="note">24 months · tCO₂e</span></div>
+      <div class="chart-body"><canvas id="emissionsTrendChart"></canvas></div>
+    </div>
+    <div class="chart-card tall pillar-e">
+      <div class="chart-head"><h3>Emissions by Facility Type</h3><span class="note">2024 breakdown</span></div>
+      <div class="chart-body"><canvas id="emissionsTypeChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Row 2: Energy/Water + Regional -->
+  <section class="chart-row-2">
+    <div class="chart-card tall pillar-e">
+      <div class="chart-head"><h3>Energy · Water · Waste Intensity</h3><span class="note">Monthly trend · Resource efficiency</span></div>
+      <div class="chart-body"><canvas id="resourceChart"></canvas></div>
+    </div>
+    <div class="chart-card tall pillar-e">
+      <div class="chart-head"><h3>Emissions by Region</h3><span class="note">Bắc · Trung · Nam</span></div>
+      <div class="chart-body"><canvas id="regionalChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Row 3: Social charts -->
+  <section class="chart-row-2">
+    <div class="chart-card tall pillar-s">
+      <div class="chart-head"><h3>Gender Diversity Progress</h3><span class="note">Employees · Management · Board</span></div>
+      <div class="chart-body"><canvas id="diversityChart"></canvas></div>
+    </div>
+    <div class="chart-card tall pillar-s">
+      <div class="chart-head"><h3>Safety &amp; Workforce</h3><span class="note">LTIFR · Turnover · Training</span></div>
+      <div class="chart-body"><canvas id="safetyChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Row 4: Governance trend -->
+  <section class="chart-row-2">
+    <div class="chart-card tall pillar-g">
+      <div class="chart-head"><h3>Governance Trend</h3><span class="note">Board composition &amp; disclosure</span></div>
+      <div class="chart-body"><canvas id="governanceChart"></canvas></div>
+    </div>
+    <div class="chart-card tall pillar-g">
+      <div class="chart-head"><h3>Supplier Audits &amp; Ethics</h3><span class="note">Supply chain governance</span></div>
+      <div class="chart-body"><canvas id="suppliersChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE: ESG Targets Tracker (2030) -->
+  <section class="targets-card">
+    <div class="chart-head"><h3>🎯 ESG Targets Tracker · 2030 Commitments</h3><span class="note">Signature ESG visual · vs Baseline 2023</span></div>
+    <div id="targetsBody"></div>
+  </section>
+
+  <!-- ESG Material Risks -->
+  <section class="risk-card">
+    <div class="chart-head"><h3>ESG Material Risk Register</h3><span class="note">Physical · Transition · Social · Governance</span></div>
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Risk</th>
+          <th>Likelihood</th>
+          <th>Impact</th>
+          <th>Trend</th>
+          <th>Mitigation</th>
+        </tr>
+      </thead>
+      <tbody id="riskBody"></tbody>
+    </table>
+  </section>
+
+  <!-- Top Emitters Facility Scorecard -->
+  <section class="fac-card">
+    <div class="chart-head"><h3>Top 10 Emitting Facilities</h3><span class="note">Total emissions · Intensity · Renewable</span></div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Facility</th>
+          <th>Type</th>
+          <th>Region</th>
+          <th style="text-align: right;">Employees</th>
+          <th style="text-align: right;">Total tCO₂e</th>
+          <th style="text-align: right;">Scope 1</th>
+          <th style="text-align: right;">Scope 2</th>
+          <th style="text-align: right;">Scope 3</th>
+          <th style="text-align: right;">Intensity/Emp</th>
+          <th style="text-align: right;">Renewable %</th>
+        </tr>
+      </thead>
+      <tbody id="facilityBody"></tbody>
+    </table>
+  </section>
+
+  <footer class="footer">
+    <p>Data: <em>XDD Group</em> ESG Data Management · Aligned with GHG Protocol, GRI, ISSB · Net-Zero commitment 2050</p>
+  </footer>
+</div>
+
+<script>
+const DATA = {"esg_kpis":{"total_emissions_2024_tco2e":2508139,"scope1_2024_tco2e":1305838,"scope2_2024_tco2e":816585,"scope3_2024_tco2e":385716,"yoy_reduction_pct":5.7,"renewable_energy_pct":25.6,"total_energy_2024_mwh":1256283,"total_water_2024_m3":16422909,"total_waste_2024_tons":167796,"hazardous_waste_pct":3.1,"total_employees":7990,"female_employees_pct":39.2,"female_management_pct":28.7,"turnover_rate_pct":4.6,"training_hours_per_emp":15.7,"ltifr":2.93,"safety_incidents_ytd":27,"gender_pay_ratio_pct":92.0,"board_size":11,"female_directors_pct":36.4,"independent_directors_pct":45.5,"ethics_training_pct":91.6,"suppliers_audited_pct":80.9,"esg_disclosure_score":83.4,"corruption_incidents_ytd":1,"cybersecurity_incidents_ytd":1,"ceo_median_pay_ratio":40.6},"dim_facilities":[{"facility_id":"F01","facility_name":"Nhà máy Xi măng Hải Dương","facility_type":"Cement Plant","province":"Hải Dương","region":"Bắc","emission_intensity":"high","employees":480},{"facility_id":"F02","facility_name":"Nhà máy Thép Thái Nguyên","facility_type":"Steel Plant","province":"Thái Nguyên","region":"Bắc","emission_intensity":"high","employees":560},{"facility_id":"F03","facility_name":"Nhà máy Nhiệt điện Quảng Ninh","facility_type":"Coal Power Plant","province":"Quảng Ninh","region":"Bắc","emission_intensity":"veryhigh","employees":320},{"facility_id":"F04","facility_name":"Nhà máy Hóa chất Hải Phòng","facility_type":"Chemicals","province":"Hải Phòng","region":"Bắc","emission_intensity":"high","employees":380},{"facility_id":"F05","facility_name":"Khu công nghiệp Bắc Ninh","facility_type":"Industrial Park","province":"Bắc Ninh","region":"Bắc","emission_intensity":"medium","employees":420},{"facility_id":"F06","facility_name":"Nhà máy Dệt may Nam Định","facility_type":"Textile","province":"Nam Định","region":"Bắc","emission_intensity":"medium","employees":1200},{"facility_id":"F07","facility_name":"Nhà máy Giấy Phú Thọ","facility_type":"Paper Mill","province":"Phú Thọ","region":"Bắc","emission_intensity":"high","employees":280},{"facility_id":"F08","facility_name":"Nhà máy Xi măng Nghệ An","facility_type":"Cement Plant","province":"Nghệ An","region":"Trung","emission_intensity":"high","employees":380},{"facility_id":"F09","facility_name":"Nhà máy Thủy điện Quảng Nam","facility_type":"Hydropower","province":"Quảng Nam","region":"Trung","emission_intensity":"verylow","employees":85},{"facility_id":"F10","facility_name":"KCN Đà Nẵng","facility_type":"Industrial Park","province":"Đà Nẵng","region":"Trung","emission_intensity":"medium","employees":380},{"facility_id":"F11","facility_name":"Nhà máy Thực phẩm Quảng Ngãi","facility_type":"Food Processing","province":"Quảng Ngãi","region":"Trung","emission_intensity":"low","employees":240},{"facility_id":"F12","facility_name":"Nhà máy Điện gió Ninh Thuận","facility_type":"Wind Power","province":"Ninh Thuận","region":"Trung","emission_intensity":"verylow","employees":45},{"facility_id":"F13","facility_name":"Nhà máy Nhựa Đồng Nai","facility_type":"Plastics","province":"Đồng Nai","region":"Nam","emission_intensity":"high","employees":420},{"facility_id":"F14","facility_name":"Nhà máy Dệt may Bình Dương","facility_type":"Textile","province":"Bình Dương","region":"Nam","emission_intensity":"medium","employees":1500},{"facility_id":"F15","facility_name":"KCN Long Hậu Long An","facility_type":"Industrial Park","province":"Long An","region":"Nam","emission_intensity":"medium","employees":350},{"facility_id":"F16","facility_name":"Nhà máy Thực phẩm Tiền Giang","facility_type":"Food Processing","province":"Tiền Giang","region":"Nam","emission_intensity":"low","employees":280},{"facility_id":"F17","facility_name":"Nhà máy Điện mặt trời Bình Thuận","facility_type":"Solar Power","province":"Bình Thuận","region":"Nam","emission_intensity":"verylow","employees":35},{"facility_id":"F18","facility_name":"Trụ sở chính TP.HCM","facility_type":"HQ Office","province":"TP.HCM","region":"Nam","emission_intensity":"verylow","employees":320},{"facility_id":"F19","facility_name":"Văn phòng Hà Nội","facility_type":"Office","province":"Hà Nội","region":"Bắc","emission_intensity":"verylow","employees":220},{"facility_id":"F20","facility_name":"Kho vận Bình Dương","facility_type":"Warehouse","province":"Bình Dương","region":"Nam","emission_intensity":"low","employees":95}],"monthly_emissions":[{"month":"2023-01","scope1":93427,"scope2":58103,"scope3":27672,"total":179202,"energy_mwh":89389.0,"water_m3":1104945,"waste_tons":11125.0,"hazardous_waste_tons":356.56},{"month":"2023-02","scope1":94957,"scope2":59226,"scope3":28177,"total":182360,"energy_mwh":91117.0,"water_m3":1112567,"waste_tons":11730.0,"hazardous_waste_tons":369.16999999999996},{"month":"2023-03","scope1":112080,"scope2":71198,"scope3":33664,"total":216942,"energy_mwh":109535.0,"water_m3":1328256,"waste_tons":13911.0,"hazardous_waste_tons":427.47},{"month":"2023-04","scope1":113843,"scope2":69757,"scope3":33168,"total":216768,"energy_mwh":107318.0,"water_m3":1325571,"waste_tons":13796.0,"hazardous_waste_tons":429.31},{"month":"2023-05","scope1":111855,"scope2":68471,"scope3":32601,"total":212927,"energy_mwh":105340.0,"water_m3":1302057,"waste_tons":13578.0,"hazardous_waste_tons":432.42},{"month":"2023-06","scope1":118299,"scope2":74611,"scope3":35180,"total":228090,"energy_mwh":114786.0,"water_m3":1411815,"waste_tons":14757.0,"hazardous_waste_tons":460.03},{"month":"2023-07","scope1":121203,"scope2":75604,"scope3":35573,"total":232380,"energy_mwh":116314.0,"water_m3":1458585,"waste_tons":14842.0,"hazardous_waste_tons":466.46},{"month":"2023-08","scope1":122484,"scope2":75141,"scope3":35918,"total":233543,"energy_mwh":115602.0,"water_m3":1433912,"waste_tons":14438.0,"hazardous_waste_tons":447.79},{"month":"2023-09","scope1":122439,"scope2":78516,"scope3":36785,"total":237740,"energy_mwh":120794.0,"water_m3":1457499,"waste_tons":15298.0,"hazardous_waste_tons":472.91},{"month":"2023-10","scope1":124987,"scope2":78453,"scope3":37045,"total":240485,"energy_mwh":120697.0,"water_m3":1475392,"waste_tons":15173.0,"hazardous_waste_tons":479.89000000000004},{"month":"2023-11","scope1":126350,"scope2":77019,"scope3":36675,"total":240044,"energy_mwh":118491.0,"water_m3":1460311,"waste_tons":15327.0,"hazardous_waste_tons":477.52},{"month":"2023-12","scope1":124793,"scope2":77360,"scope3":36755,"total":238908,"energy_mwh":119015.0,"water_m3":1457598,"waste_tons":15751.0,"hazardous_waste_tons":486.01},{"month":"2024-01","scope1":88901,"scope2":55262,"scope3":26134,"total":170297,"energy_mwh":85018.0,"water_m3":1103637,"waste_tons":11800.0,"hazardous_waste_tons":365.84999999999997},{"month":"2024-02","scope1":91104,"scope2":56563,"scope3":26725,"total":174392,"energy_mwh":87020.0,"water_m3":1094672,"waste_tons":11512.0,"hazardous_waste_tons":355.33000000000004},{"month":"2024-03","scope1":100566,"scope2":64763,"scope3":30269,"total":195598,"energy_mwh":99635.0,"water_m3":1338898,"waste_tons":13402.0,"hazardous_waste_tons":418.23},{"month":"2024-04","scope1":102972,"scope2":66292,"scope3":31018,"total":200282,"energy_mwh":101988.0,"water_m3":1314596,"waste_tons":13635.0,"hazardous_waste_tons":424.46000000000004},{"month":"2024-05","scope1":104558,"scope2":64538,"scope3":30799,"total":199895,"energy_mwh":99289.0,"water_m3":1308682,"waste_tons":13322.0,"hazardous_waste_tons":417.41},{"month":"2024-06","scope1":113756,"scope2":70514,"scope3":33581,"total":217851,"energy_mwh":108483.0,"water_m3":1436354,"waste_tons":14488.0,"hazardous_waste_tons":454.01},{"month":"2024-07","scope1":115385,"scope2":71696,"scope3":33703,"total":220784,"energy_mwh":110301.0,"water_m3":1425580,"waste_tons":14284.0,"hazardous_waste_tons":441.87},{"month":"2024-08","scope1":114472,"scope2":70130,"scope3":33186,"total":217788,"energy_mwh":107892.0,"water_m3":1394571,"waste_tons":14354.0,"hazardous_waste_tons":454.07},{"month":"2024-09","scope1":119391,"scope2":75389,"scope3":35515,"total":230295,"energy_mwh":115983.0,"water_m3":1484239,"waste_tons":15211.0,"hazardous_waste_tons":479.87},{"month":"2024-10","scope1":118121,"scope2":72716,"scope3":34673,"total":225510,"energy_mwh":111871.0,"water_m3":1464023,"waste_tons":15398.0,"hazardous_waste_tons":476.93},{"month":"2024-11","scope1":117791,"scope2":74223,"scope3":35076,"total":227090,"energy_mwh":114189.0,"water_m3":1530934,"waste_tons":15304.0,"hazardous_waste_tons":467.3},{"month":"2024-12","scope1":118821,"scope2":74499,"scope3":35037,"total":228357,"energy_mwh":114614.0,"water_m3":1526723,"waste_tons":15086.0,"hazardous_waste_tons":477.7}],"by_facility_type":[{"facility_type":"Textile","scope1":346805,"scope2":635829,"scope3":173391,"total":1156025,"energy":978198.4,"water":14766503},{"facility_type":"Cement Plant","scope1":696721,"scope2":139322,"scope3":92874,"total":928917,"energy":214341.4,"water":2576782},{"facility_type":"Coal Power Plant","scope1":596294,"scope2":13238,"scope3":52994,"total":662526,"energy":20366.1,"water":3126968},{"facility_type":"Steel Plant","scope1":357092,"scope2":148780,"scope3":89263,"total":595135,"energy":228892.3,"water":2516474},{"facility_type":"Industrial Park","scope1":124631,"scope2":249290,"scope3":124631,"total":498552,"energy":383522.7,"water":1692478},{"facility_type":"Plastics","scope1":158998,"scope2":204432,"scope3":90849,"total":454279,"energy":314510.8,"water":828995},{"facility_type":"Chemicals","scope1":207618,"scope2":124567,"scope3":83038,"total":415223,"energy":191641.5,"water":2306585},{"facility_type":"Paper Mill","scope1":167471,"scope2":91342,"scope3":45667,"total":304480,"energy":140526.3,"water":2462223},{"facility_type":"Food Processing","scope1":30197,"scope2":45310,"scope3":25162,"total":100669,"energy":69707.7,"water":2330637},{"facility_type":"Warehouse","scope1":3601,"scope2":9929,"scope3":4504,"total":18034,"energy":15275.4,"water":35349},{"facility_type":"HQ Office","scope1":1523,"scope2":9980,"scope3":3832,"total":15335,"energy":15353.9,"water":64462},{"facility_type":"Office","scope1":1045,"scope2":6868,"scope3":2635,"total":10548,"energy":10566.2,"water":43961},{"facility_type":"Hydropower","scope1":394,"scope2":795,"scope3":2825,"total":4014,"energy":1222.9,"water":0},{"facility_type":"Wind Power","scope1":95,"scope2":206,"scope3":1847,"total":2148,"energy":316.6,"water":0},{"facility_type":"Solar Power","scope1":70,"scope2":156,"scope3":1417,"total":1643,"energy":240.20000000000002,"water":0}],"by_facility":[{"facility_id":"F03","facility_name":"Nhà máy Nhiệt điện Quảng Ninh","facility_type":"Coal Power Plant","region":"Bắc","scope1":596294,"scope2":13238,"scope3":52994,"total":662526,"energy":20366.1,"water":3126968,"waste":32236.0,"renewable_pct_avg":10.1,"employees":320,"intensity_per_emp":2070.4},{"facility_id":"F14","facility_name":"Nhà máy Dệt may Bình Dương","facility_type":"Textile","region":"Nam","scope1":191384,"scope2":350883,"scope3":95687,"total":637954,"energy":539820.1,"water":8331940,"waste":55635.7,"renewable_pct_avg":11.9,"employees":1500,"intensity_per_emp":425.3},{"facility_id":"F02","facility_name":"Nhà máy Thép Thái Nguyên","facility_type":"Steel Plant","region":"Bắc","scope1":357092,"scope2":148780,"scope3":89263,"total":595135,"energy":228892.3,"water":2516474,"waste":47946.3,"renewable_pct_avg":10.5,"employees":560,"intensity_per_emp":1062.7},{"facility_id":"F06","facility_name":"Nhà máy Dệt may Nam Định","facility_type":"Textile","region":"Bắc","scope1":155421,"scope2":284946,"scope3":77704,"total":518071,"energy":438378.3,"water":6434563,"waste":43719.5,"renewable_pct_avg":11.0,"employees":1200,"intensity_per_emp":431.7},{"facility_id":"F01","facility_name":"Nhà máy Xi măng Hải Dương","facility_type":"Cement Plant","region":"Bắc","scope1":387303,"scope2":77450,"scope3":51628,"total":516381,"energy":119153.8,"water":1441141,"waste":30413.0,"renewable_pct_avg":11.9,"employees":480,"intensity_per_emp":1075.8},{"facility_id":"F13","facility_name":"Nhà máy Nhựa Đồng Nai","facility_type":"Plastics","region":"Nam","scope1":158998,"scope2":204432,"scope3":90849,"total":454279,"energy":314510.8,"water":828995,"waste":23407.0,"renewable_pct_avg":10.2,"employees":420,"intensity_per_emp":1081.6},{"facility_id":"F04","facility_name":"Nhà máy Hóa chất Hải Phòng","facility_type":"Chemicals","region":"Bắc","scope1":207618,"scope2":124567,"scope3":83038,"total":415223,"energy":191641.5,"water":2306585,"waste":18759.4,"renewable_pct_avg":10.3,"employees":380,"intensity_per_emp":1092.7},{"facility_id":"F08","facility_name":"Nhà máy Xi măng Nghệ An","facility_type":"Cement Plant","region":"Trung","scope1":309418,"scope2":61872,"scope3":41246,"total":412536,"energy":95187.6,"water":1135641,"waste":23922.9,"renewable_pct_avg":8.5,"employees":380,"intensity_per_emp":1085.6},{"facility_id":"F07","facility_name":"Nhà máy Giấy Phú Thọ","facility_type":"Paper Mill","region":"Bắc","scope1":167471,"scope2":91342,"scope3":45667,"total":304480,"energy":140526.3,"water":2462223,"waste":20967.5,"renewable_pct_avg":10.8,"employees":280,"intensity_per_emp":1087.4},{"facility_id":"F05","facility_name":"Khu công nghiệp Bắc Ninh","facility_type":"Industrial Park","region":"Bắc","scope1":45445,"scope2":90902,"scope3":45445,"total":181792,"energy":139849.2,"water":622744,"waste":8460.7,"renewable_pct_avg":11.4,"employees":420,"intensity_per_emp":432.8},{"facility_id":"F10","facility_name":"KCN Đà Nẵng","facility_type":"Industrial Park","region":"Trung","scope1":41616,"scope2":83240,"scope3":41616,"total":166472,"energy":128061.4,"water":552273,"waste":7638.7,"renewable_pct_avg":11.3,"employees":380,"intensity_per_emp":438.1},{"facility_id":"F15","facility_name":"KCN Long Hậu Long An","facility_type":"Industrial Park","region":"Nam","scope1":37570,"scope2":75148,"scope3":37570,"total":150288,"energy":115612.1,"water":517461,"waste":7098.3,"renewable_pct_avg":9.7,"employees":350,"intensity_per_emp":429.4},{"facility_id":"F16","facility_name":"Nhà máy Thực phẩm Tiền Giang","facility_type":"Food Processing","region":"Nam","scope1":16362,"scope2":24550,"scope3":13634,"total":54546,"energy":37769.1,"water":1255256,"waste":8284.6,"renewable_pct_avg":9.4,"employees":280,"intensity_per_emp":194.8},{"facility_id":"F11","facility_name":"Nhà máy Thực phẩm Quảng Ngãi","facility_type":"Food Processing","region":"Trung","scope1":13835,"scope2":20760,"scope3":11528,"total":46123,"energy":31938.6,"water":1075381,"waste":7214.8,"renewable_pct_avg":11.5,"employees":240,"intensity_per_emp":192.2},{"facility_id":"F20","facility_name":"Kho vận Bình Dương","facility_type":"Warehouse","region":"Nam","scope1":3601,"scope2":9929,"scope3":4504,"total":18034,"energy":15275.4,"water":35349,"waste":475.5,"renewable_pct_avg":9.8,"employees":95,"intensity_per_emp":189.8},{"facility_id":"F18","facility_name":"Trụ sở chính TP.HCM","facility_type":"HQ Office","region":"Nam","scope1":1523,"scope2":9980,"scope3":3832,"total":15335,"energy":15353.9,"water":64462,"waste":804.2,"renewable_pct_avg":24.2,"employees":320,"intensity_per_emp":47.9},{"facility_id":"F19","facility_name":"Văn phòng Hà Nội","facility_type":"Office","region":"Bắc","scope1":1045,"scope2":6868,"scope3":2635,"total":10548,"energy":10566.2,"water":43961,"waste":539.6,"renewable_pct_avg":27.2,"employees":220,"intensity_per_emp":47.9},{"facility_id":"F09","facility_name":"Nhà máy Thủy điện Quảng Nam","facility_type":"Hydropower","region":"Trung","scope1":394,"scope2":795,"scope3":2825,"total":4014,"energy":1222.9,"water":0,"waste":0.0,"renewable_pct_avg":100.0,"employees":85,"intensity_per_emp":47.2},{"facility_id":"F12","facility_name":"Nhà máy Điện gió Ninh Thuận","facility_type":"Wind Power","region":"Trung","scope1":95,"scope2":206,"scope3":1847,"total":2148,"energy":316.6,"water":0,"waste":0.0,"renewable_pct_avg":100.0,"employees":45,"intensity_per_emp":47.7},{"facility_id":"F17","facility_name":"Nhà máy Điện mặt trời Bình Thuận","facility_type":"Solar Power","region":"Nam","scope1":70,"scope2":156,"scope3":1417,"total":1643,"energy":240.20000000000002,"water":0,"waste":0.0,"renewable_pct_avg":100.0,"employees":35,"intensity_per_emp":46.9}],"yoy_summary":[{"year":2023,"scope1":1386717,"scope2":863459,"scope3":409213,"total":2659389,"energy":1328398.5,"water":16328508,"waste":169727.0},{"year":2024,"scope1":1305838,"scope2":816585,"scope3":385716,"total":2508139,"energy":1256283.9,"water":16422909,"waste":167796.7}],"regional_emissions":[{"region":"Bắc","total":3204156,"facilities":8},{"region":"Nam","total":1332079,"facilities":7},{"region":"Trung","total":631293,"facilities":5}],"social_by_quarter":[{"quarter":"2023-Q1","total_employees":7990,"male":4792,"female":3198,"avg_female_pct":36.6,"avg_female_mgmt_pct":26.0,"avg_turnover":4.6,"avg_training":16.1,"avg_ltifr":3.3,"total_incidents":9,"avg_pay_gap":90.8},{"quarter":"2023-Q2","total_employees":7990,"male":4758,"female":3232,"avg_female_pct":37.2,"avg_female_mgmt_pct":26.1,"avg_turnover":5.0,"avg_training":15.0,"avg_ltifr":3.2,"total_incidents":5,"avg_pay_gap":91.0},{"quarter":"2023-Q3","total_employees":7990,"male":4774,"female":3216,"avg_female_pct":37.3,"avg_female_mgmt_pct":26.3,"avg_turnover":4.8,"avg_training":16.2,"avg_ltifr":3.2,"total_incidents":5,"avg_pay_gap":90.9},{"quarter":"2023-Q4","total_employees":7990,"male":4718,"female":3272,"avg_female_pct":36.9,"avg_female_mgmt_pct":25.0,"avg_turnover":4.7,"avg_training":14.6,"avg_ltifr":3.5,"total_incidents":8,"avg_pay_gap":90.0},{"quarter":"2024-Q1","total_employees":7990,"male":4704,"female":3286,"avg_female_pct":38.2,"avg_female_mgmt_pct":26.4,"avg_turnover":4.8,"avg_training":16.3,"avg_ltifr":3.5,"total_incidents":8,"avg_pay_gap":90.7},{"quarter":"2024-Q2","total_employees":7990,"male":4615,"female":3375,"avg_female_pct":38.5,"avg_female_mgmt_pct":27.2,"avg_turnover":4.9,"avg_training":17.6,"avg_ltifr":3.5,"total_incidents":5,"avg_pay_gap":91.5},{"quarter":"2024-Q3","total_employees":7990,"male":4726,"female":3264,"avg_female_pct":37.8,"avg_female_mgmt_pct":26.6,"avg_turnover":4.8,"avg_training":16.0,"avg_ltifr":3.4,"total_incidents":8,"avg_pay_gap":90.7},{"quarter":"2024-Q4","total_employees":7990,"male":4544,"female":3446,"avg_female_pct":39.2,"avg_female_mgmt_pct":28.7,"avg_turnover":4.6,"avg_training":15.7,"avg_ltifr":2.9,"total_incidents":6,"avg_pay_gap":92.0}],"social_by_region":[{"region":"Bắc","total_employees":3860,"female":1452,"avg_female_pct":33.1,"avg_ltifr":3.75,"incidents":4},{"region":"Nam","total_employees":3000,"female":1548,"avg_female_pct":45.5,"avg_ltifr":2.28,"incidents":2},{"region":"Trung","total_employees":1130,"female":446,"avg_female_pct":40.4,"avg_ltifr":2.53,"incidents":0}],"governance_by_quarter":[{"quarter":"2023-Q1","board_size":11,"female_directors":3,"female_directors_pct":27.3,"independent_directors":4,"independent_directors_pct":36.4,"board_meetings":3,"ethics_training_completion_pct":85.4,"corruption_incidents":0,"suppliers_audited_pct":65.5,"cybersecurity_incidents":1,"disclosure_score_pct":68.0,"ceo_median_pay_ratio":33.5},{"quarter":"2023-Q2","board_size":11,"female_directors":4,"female_directors_pct":36.4,"independent_directors":5,"independent_directors_pct":45.5,"board_meetings":4,"ethics_training_completion_pct":94.3,"corruption_incidents":1,"suppliers_audited_pct":72.1,"cybersecurity_incidents":0,"disclosure_score_pct":70.2,"ceo_median_pay_ratio":35.2},{"quarter":"2023-Q3","board_size":11,"female_directors":2,"female_directors_pct":18.2,"independent_directors":6,"independent_directors_pct":54.5,"board_meetings":3,"ethics_training_completion_pct":93.8,"corruption_incidents":1,"suppliers_audited_pct":79.8,"cybersecurity_incidents":0,"disclosure_score_pct":72.4,"ceo_median_pay_ratio":35.5},{"quarter":"2023-Q4","board_size":11,"female_directors":3,"female_directors_pct":27.3,"independent_directors":5,"independent_directors_pct":45.5,"board_meetings":4,"ethics_training_completion_pct":89.5,"corruption_incidents":0,"suppliers_audited_pct":62.9,"cybersecurity_incidents":1,"disclosure_score_pct":74.6,"ceo_median_pay_ratio":38.1},{"quarter":"2024-Q1","board_size":11,"female_directors":5,"female_directors_pct":45.5,"independent_directors":5,"independent_directors_pct":45.5,"board_meetings":3,"ethics_training_completion_pct":92.4,"corruption_incidents":0,"suppliers_audited_pct":78.9,"cybersecurity_incidents":1,"disclosure_score_pct":76.8,"ceo_median_pay_ratio":41.1},{"quarter":"2024-Q2","board_size":11,"female_directors":4,"female_directors_pct":36.4,"independent_directors":6,"independent_directors_pct":54.5,"board_meetings":3,"ethics_training_completion_pct":87.7,"corruption_incidents":1,"suppliers_audited_pct":68.9,"cybersecurity_incidents":0,"disclosure_score_pct":79.0,"ceo_median_pay_ratio":40.9},{"quarter":"2024-Q3","board_size":11,"female_directors":4,"female_directors_pct":36.4,"independent_directors":4,"independent_directors_pct":36.4,"board_meetings":3,"ethics_training_completion_pct":83.6,"corruption_incidents":0,"suppliers_audited_pct":69.8,"cybersecurity_incidents":0,"disclosure_score_pct":81.2,"ceo_median_pay_ratio":41.8},{"quarter":"2024-Q4","board_size":11,"female_directors":4,"female_directors_pct":36.4,"independent_directors":5,"independent_directors_pct":45.5,"board_meetings":3,"ethics_training_completion_pct":91.6,"corruption_incidents":0,"suppliers_audited_pct":80.9,"cybersecurity_incidents":0,"disclosure_score_pct":83.4,"ceo_median_pay_ratio":40.6}],"esg_targets":[{"category":"E","kpi":"Scope 1+2 Emissions","baseline_year":2023,"target_year":2030,"baseline_value":450000.0,"target_value":315000,"unit":"tCO2e","reduction_pct":30.0,"framework":"SBTi 1.5°C","status":"On track"},{"category":"E","kpi":"Scope 3 Emissions","baseline_year":2023,"target_year":2030,"baseline_value":180000.0,"target_value":153000,"unit":"tCO2e","reduction_pct":15.0,"framework":"SBTi","status":"At risk"},{"category":"E","kpi":"Renewable Energy","baseline_year":2023,"target_year":2030,"baseline_value":8.0,"target_value":50,"unit":"%","reduction_pct":-525.0,"framework":"RE100","status":"On track"},{"category":"E","kpi":"Water Intensity","baseline_year":2023,"target_year":2030,"baseline_value":100.0,"target_value":70,"unit":"m3/ton","reduction_pct":30.0,"framework":"CDP Water","status":"On track"},{"category":"E","kpi":"Waste to Landfill","baseline_year":2023,"target_year":2030,"baseline_value":100.0,"target_value":20,"unit":"% vs baseline","reduction_pct":80.0,"framework":"Zero Waste","status":"At risk"},{"category":"S","kpi":"Female Employees","baseline_year":2023,"target_year":2030,"baseline_value":35.0,"target_value":45,"unit":"%","reduction_pct":-28.6,"framework":"GRI 405","status":"On track"},{"category":"S","kpi":"Female Management","baseline_year":2023,"target_year":2030,"baseline_value":24.0,"target_value":40,"unit":"%","reduction_pct":-66.7,"framework":"GRI 405","status":"At risk"},{"category":"S","kpi":"LTIFR (Safety)","baseline_year":2023,"target_year":2030,"baseline_value":4.2,"target_value":1,"unit":"per 1M hrs","reduction_pct":76.2,"framework":"OHSAS","status":"On track"},{"category":"S","kpi":"Training Hours","baseline_year":2023,"target_year":2030,"baseline_value":14.0,"target_value":40,"unit":"hrs/emp","reduction_pct":-185.7,"framework":"GRI 404","status":"On track"},{"category":"G","kpi":"Female Directors","baseline_year":2023,"target_year":2030,"baseline_value":18.0,"target_value":40,"unit":"%","reduction_pct":-122.2,"framework":"30% Club","status":"At risk"},{"category":"G","kpi":"Independent Directors","baseline_year":2023,"target_year":2030,"baseline_value":36.0,"target_value":50,"unit":"%","reduction_pct":-38.9,"framework":"OECD","status":"On track"},{"category":"G","kpi":"Suppliers Audited","baseline_year":2023,"target_year":2030,"baseline_value":60.0,"target_value":95,"unit":"%","reduction_pct":-58.3,"framework":"SA8000","status":"On track"},{"category":"G","kpi":"ESG Disclosure Score","baseline_year":2023,"target_year":2030,"baseline_value":68.0,"target_value":90,"unit":"%","reduction_pct":-32.4,"framework":"ISSB","status":"On track"}],"esg_risks":[{"risk_id":"R01","category":"E (Physical)","risk_name":"Extreme weather & floods (Typhoon Yagi-type)","likelihood":"High","impact":"High","mitigation":"Facility resilience, insurance, BCP","trend":"Increasing"},{"risk_id":"R02","category":"E (Transition)","risk_name":"Carbon pricing & CBAM (EU)","likelihood":"Very High","impact":"High","mitigation":"Decarbonization roadmap, offsets","trend":"Increasing"},{"risk_id":"R03","category":"E (Transition)","risk_name":"Coal phase-out by 2040","likelihood":"High","impact":"Very High","mitigation":"Divest coal assets, invest renewables","trend":"Increasing"},{"risk_id":"R04","category":"E (Physical)","risk_name":"Water scarcity in Mekong Delta","likelihood":"Medium","impact":"Medium","mitigation":"Water recycling, efficient use","trend":"Increasing"},{"risk_id":"R05","category":"S","risk_name":"Labor disputes & strikes","likelihood":"Medium","impact":"Medium","mitigation":"Grievance mechanism, fair wages","trend":"Stable"},{"risk_id":"R06","category":"S","risk_name":"Supply chain labor violations","likelihood":"High","impact":"High","mitigation":"Supplier audits, SA8000 certification","trend":"Stable"},{"risk_id":"R07","category":"S","risk_name":"Community opposition to expansion","likelihood":"Medium","impact":"Medium","mitigation":"Community engagement, SIA","trend":"Increasing"},{"risk_id":"R08","category":"G","risk_name":"Anti-corruption compliance (ABAC)","likelihood":"Medium","impact":"Very High","mitigation":"Ethics training, whistleblower","trend":"Stable"},{"risk_id":"R09","category":"G","risk_name":"Data breach & cybersecurity","likelihood":"High","impact":"High","mitigation":"Cybersecurity program, insurance","trend":"Increasing"},{"risk_id":"R10","category":"G","risk_name":"Regulatory non-compliance (Circular 96)","likelihood":"Medium","impact":"High","mitigation":"ESG reporting program, external assurance","trend":"Decreasing"}],"meta":{"source":"embedded","company":"Tập đoàn Xanh Đông Dương","reporting_period":"2023-01 → 2024-12","framework":"GHG Protocol · GRI · ISSB · VN Circular 96","net_zero_target":2050}};
+
+let filters = { year: '', region: '', type: '' };
+let charts = {};
+
+const PALETTE = {
+  e: '#2F6B2F', eSoft: '#C5D9C5', eAccent: '#7BA688',
+  s: '#C8842A', sSoft: '#EFD9B4', sAccent: '#E8A869',
+  g: '#1F3A5C', gSoft: '#B8CDDB', gAccent: '#4A6B8C',
+  ink: '#1A1F2E', mute: '#7A8194', line: '#E5DFD2',
+  sage: '#5E8566', alert: '#B84545', warn: '#D1A845',
+  typeColors: {
+    'Cement Plant': '#1F3A5C', 'Steel Plant': '#3F3F3F', 'Coal Power Plant': '#2A2A2A',
+    'Chemicals': '#6E4A6A', 'Paper Mill': '#C89849', 'Textile': '#7BA688',
+    'Food Processing': '#E8A869', 'Plastics': '#B84545',
+    'Industrial Park': '#3A7A85', 'Warehouse': '#7A8194',
+    'HQ Office': '#4A6B8C', 'Office': '#4A6B8C',
+    'Hydropower': '#2F6B2F', 'Wind Power': '#5E8566', 'Solar Power': '#C8842A',
+  }
+};
+
+Chart.defaults.font.family = "'Manrope', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = PALETTE.ink;
+
+function fmtInt(n) { return Math.round(n).toLocaleString('vi-VN'); }
+function fmtK(n) { return Math.round(n/1000).toLocaleString('vi-VN'); }
+
+function init() {
+  populateFilters();
+  attachEvents();
+  render();
+}
+
+function populateFilters() {
+  const types = [...new Set(DATA.by_facility_type.map(t => t.facility_type))];
+  const sel = document.getElementById('f-type');
+  sel.innerHTML = '<option value="">Tất cả</option>' + types.sort().map(t => `<option value="${t}">${t}</option>`).join('');
+}
+
+function attachEvents() {
+  ['f-year','f-region','f-type'].forEach(id => {
+    document.getElementById(id).addEventListener('change', e => {
+      filters[id.replace('f-','')] = e.target.value;
+      render();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    filters = { year: '', region: '', type: '' };
+    ['f-year','f-region','f-type'].forEach(id => document.getElementById(id).value = '');
+    render();
+  });
+}
+
+function render() {
+  renderPillars();
+  renderEmissionsTrend();
+  renderEmissionsType();
+  renderResource();
+  renderRegional();
+  renderDiversity();
+  renderSafety();
+  renderGovernance();
+  renderSuppliers();
+  renderTargets();
+  renderRisks();
+  renderFacilityTable();
+}
+
+// ========== PILLARS HERO ==========
+function renderPillars() {
+  const k = DATA.esg_kpis;
+
+  // E pillar
+  document.getElementById('e-score').innerHTML = (k.total_emissions_2024_tco2e/1000).toFixed(0) + '<span class="unit"> ktCO₂e</span>';
+  const yoyText = k.yoy_reduction_pct >= 5 ? '✓' : '⚠';
+  document.getElementById('e-sub').innerHTML = yoyText + ' ' + (k.yoy_reduction_pct >= 0 ? '-' : '+') + Math.abs(k.yoy_reduction_pct) + '% YoY · SBTi target 5%/year';
+
+  document.getElementById('e-s1').innerHTML = fmtK(k.scope1_2024_tco2e) + 'k tCO₂e <span class="kpi-badge alert">' + (k.scope1_2024_tco2e / k.total_emissions_2024_tco2e * 100).toFixed(0) + '%</span>';
+  document.getElementById('e-s2').innerHTML = fmtK(k.scope2_2024_tco2e) + 'k tCO₂e <span class="kpi-badge warn">' + (k.scope2_2024_tco2e / k.total_emissions_2024_tco2e * 100).toFixed(0) + '%</span>';
+  document.getElementById('e-s3').innerHTML = fmtK(k.scope3_2024_tco2e) + 'k tCO₂e <span class="kpi-badge good">' + (k.scope3_2024_tco2e / k.total_emissions_2024_tco2e * 100).toFixed(0) + '%</span>';
+  document.getElementById('e-renew').innerHTML = k.renewable_energy_pct + '% <span class="kpi-badge ' + (k.renewable_energy_pct >= 30 ? 'good' : k.renewable_energy_pct >= 15 ? 'warn' : 'alert') + '">vs 50%</span>';
+  document.getElementById('e-water').innerHTML = (k.total_water_2024_m3/1e6).toFixed(1) + 'M m³';
+
+  // S pillar
+  document.getElementById('s-score').innerHTML = fmtInt(k.total_employees);
+  document.getElementById('s-sub').textContent = '20 facilities · 3 regions · Manufacturing-heavy';
+
+  document.getElementById('s-female').innerHTML = k.female_employees_pct + '% <span class="kpi-badge ' + (k.female_employees_pct >= 40 ? 'good' : k.female_employees_pct >= 30 ? 'warn' : 'alert') + '">target 45%</span>';
+  document.getElementById('s-female-mgmt').innerHTML = k.female_management_pct + '% <span class="kpi-badge ' + (k.female_management_pct >= 30 ? 'good' : 'warn') + '">target 40%</span>';
+  document.getElementById('s-ltifr').innerHTML = k.ltifr + ' <span class="kpi-badge ' + (k.ltifr <= 2 ? 'good' : k.ltifr <= 4 ? 'warn' : 'alert') + '">target 1.0</span>';
+  document.getElementById('s-turnover').innerHTML = k.turnover_rate_pct + '%';
+  document.getElementById('s-training').innerHTML = k.training_hours_per_emp + ' hrs';
+
+  // G pillar
+  document.getElementById('g-score').innerHTML = k.esg_disclosure_score + '<span class="unit"> %</span>';
+  document.getElementById('g-sub').innerHTML = '✓ ISSB S2 + Circular 96 · target 90%';
+
+  document.getElementById('g-female-dir').innerHTML = k.female_directors_pct + '% <span class="kpi-badge ' + (k.female_directors_pct >= 30 ? 'good' : k.female_directors_pct >= 20 ? 'warn' : 'alert') + '">vs 40%</span>';
+  document.getElementById('g-indep').innerHTML = k.independent_directors_pct + '% <span class="kpi-badge ' + (k.independent_directors_pct >= 40 ? 'good' : 'warn') + '">vs 50%</span>';
+  document.getElementById('g-suppliers').innerHTML = k.suppliers_audited_pct + '% <span class="kpi-badge ' + (k.suppliers_audited_pct >= 80 ? 'good' : 'warn') + '">vs 95%</span>';
+  document.getElementById('g-ethics').innerHTML = k.ethics_training_pct + '% <span class="kpi-badge ' + (k.ethics_training_pct >= 90 ? 'good' : 'warn') + '">vs 100%</span>';
+  document.getElementById('g-corruption').innerHTML = k.corruption_incidents_ytd + ' <span class="kpi-badge ' + (k.corruption_incidents_ytd === 0 ? 'good' : k.corruption_incidents_ytd <= 2 ? 'warn' : 'alert') + '">vs 0</span>';
+}
+
+// ========== Emissions Trend ==========
+function renderEmissionsTrend() {
+  const data = DATA.monthly_emissions;
+  const months = data.map(d => d.month);
+
+  if (charts.emTrend) charts.emTrend.destroy();
+  charts.emTrend = new Chart(document.getElementById('emissionsTrendChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Scope 1', data: data.map(d => d.scope1), backgroundColor: PALETTE.alert, borderWidth: 0, stack: 'emissions' },
+        { label: 'Scope 2', data: data.map(d => d.scope2), backgroundColor: PALETTE.warn, borderWidth: 0, stack: 'emissions' },
+        { label: 'Scope 3', data: data.map(d => d.scope3), backgroundColor: PALETTE.e, borderWidth: 0, stack: 'emissions' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 10 } } },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0,
+          callbacks: { label: c => c.dataset.label + ': ' + fmtInt(c.parsed.y) + ' tCO₂e' } }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { color: PALETTE.mute, font: { size: 9, family: "'JetBrains Mono', monospace" } } },
+        y: { stacked: true, beginAtZero: true, grid: { color: PALETTE.line }, ticks: { color: PALETTE.mute, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: v => (v/1000).toFixed(0) + 'k' } }
+      }
+    }
+  });
+}
+
+// ========== Emissions by Type (donut) ==========
+function renderEmissionsType() {
+  const data = [...DATA.by_facility_type].sort((a,b) => b.total - a.total);
+
+  if (charts.emType) charts.emType.destroy();
+  charts.emType = new Chart(document.getElementById('emissionsTypeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: data.map(d => d.facility_type),
+      datasets: [{
+        data: data.map(d => d.total),
+        backgroundColor: data.map(d => PALETTE.typeColors[d.facility_type] || PALETTE.mute),
+        borderColor: '#FFFFFF', borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '58%',
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 8, padding: 6, font: { size: 9 } } },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0,
+          callbacks: { label: c => {
+            const total = c.dataset.data.reduce((a,b)=>a+b,0);
+            return c.label + ': ' + fmtInt(c.parsed) + ' tCO₂e (' + ((c.parsed/total)*100).toFixed(1) + '%)';
+          } } }
+      }
+    }
+  });
+}
+
+// ========== Resource Chart (Energy, Water, Waste) ==========
+function renderResource() {
+  const data = DATA.monthly_emissions;
+  const months = data.map(d => d.month);
+
+  if (charts.resource) charts.resource.destroy();
+  charts.resource = new Chart(document.getElementById('resourceChart'), {
+    data: {
+      labels: months,
+      datasets: [
+        { type: 'line', label: 'Energy (GWh)', data: data.map(d => d.energy_mwh/1000), borderColor: PALETTE.warn, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 2, yAxisID: 'y' },
+        { type: 'line', label: 'Water (×10³ m³)', data: data.map(d => d.water_m3/1000), borderColor: PALETTE.g, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 2, yAxisID: 'y1' },
+        { type: 'line', label: 'Waste (tons)', data: data.map(d => d.waste_tons), borderColor: PALETTE.e, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 2, yAxisID: 'y2' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 10 } } },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0 }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: PALETTE.mute, font: { size: 9, family: "'JetBrains Mono', monospace" } } },
+        y: { position: 'left', beginAtZero: true, grid: { color: PALETTE.line }, ticks: { color: PALETTE.warn, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: v => v + ' GWh' } },
+        y1: { position: 'right', beginAtZero: true, grid: { display: false }, ticks: { color: PALETTE.g, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: v => v + 'k m³' } },
+        y2: { display: false, beginAtZero: true }
+      }
+    }
+  });
+}
+
+// ========== Regional Chart ==========
+function renderRegional() {
+  const data = DATA.regional_emissions;
+  if (charts.regional) charts.regional.destroy();
+  charts.regional = new Chart(document.getElementById('regionalChart'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => 'Miền ' + d.region),
+      datasets: [
+        { label: 'tCO₂e', data: data.map(d => d.total), backgroundColor: [PALETTE.alert, PALETTE.warn, PALETTE.e], borderWidth: 0 }
+      ]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0, displayColors: false,
+          callbacks: { label: c => fmtInt(c.parsed.x) + ' tCO₂e · ' + data[c.dataIndex].facilities + ' facilities' } }
+      },
+      scales: {
+        x: { beginAtZero: true, grid: { color: PALETTE.line }, ticks: { color: PALETTE.mute, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: v => (v/1000).toFixed(0) + 'k' } },
+        y: { grid: { display: false }, ticks: { color: PALETTE.ink, font: { size: 12, weight: 600 } } }
+      }
+    }
+  });
+}
+
+// ========== Diversity Chart ==========
+function renderDiversity() {
+  const social = DATA.social_by_quarter;
+  const governance = DATA.governance_by_quarter;
+  const quarters = social.map(s => s.quarter);
+
+  if (charts.diversity) charts.diversity.destroy();
+  charts.diversity = new Chart(document.getElementById('diversityChart'), {
+    type: 'line',
+    data: {
+      labels: quarters,
+      datasets: [
+        { label: 'Female employees %', data: social.map(s => s.avg_female_pct), borderColor: PALETTE.s, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 3 },
+        { label: 'Female in management %', data: social.map(s => s.avg_female_mgmt_pct), borderColor: PALETTE.sAccent, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 3 },
+        { label: 'Female directors %', data: governance.map(g => g.female_directors_pct), borderColor: PALETTE.g, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 3, borderDash: [5,3] },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 10 } } },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0 }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: PALETTE.mute, font: { size: 9, family: "'JetBrains Mono', monospace" } } },
+        y: { beginAtZero: true, max: 50, grid: { color: PALETTE.line }, ticks: { color: PALETTE.mute, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+// ========== Safety Chart ==========
+function renderSafety() {
+  const social = DATA.social_by_quarter;
+  const quarters = social.map(s => s.quarter);
+
+  if (charts.safety) charts.safety.destroy();
+  charts.safety = new Chart(document.getElementById('safetyChart'), {
+    data: {
+      labels: quarters,
+      datasets: [
+        { type: 'bar', label: 'Safety incidents', data: social.map(s => s.total_incidents), backgroundColor: PALETTE.alert+'B0', borderWidth: 0, yAxisID: 'y', order: 3 },
+        { type: 'line', label: 'LTIFR', data: social.map(s => s.avg_ltifr), borderColor: PALETTE.coral, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 4, yAxisID: 'y1', order: 1 },
+        { type: 'line', label: 'Turnover %', data: social.map(s => s.avg_turnover), borderColor: PALETTE.s, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 4, yAxisID: 'y1', order: 2, borderDash: [5,3] },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 10 } } },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0 }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: PALETTE.mute, font: { size: 9, family: "'JetBrains Mono', monospace" } } },
+        y: { position: 'left', beginAtZero: true, grid: { color: PALETTE.line }, ticks: { color: PALETTE.alert, font: { size: 10, family: "'JetBrains Mono', monospace" } }, title: { display: true, text: 'Incidents', font: { size: 10 } } },
+        y1: { position: 'right', beginAtZero: true, grid: { display: false }, ticks: { color: PALETTE.coral, font: { size: 10, family: "'JetBrains Mono', monospace" } } }
+      }
+    }
+  });
+}
+
+// ========== Governance Chart ==========
+function renderGovernance() {
+  const data = DATA.governance_by_quarter;
+  const quarters = data.map(g => g.quarter);
+
+  if (charts.gov) charts.gov.destroy();
+  charts.gov = new Chart(document.getElementById('governanceChart'), {
+    type: 'line',
+    data: {
+      labels: quarters,
+      datasets: [
+        { label: 'ESG Disclosure %', data: data.map(g => g.disclosure_score_pct), borderColor: PALETTE.g, backgroundColor: PALETTE.gSoft, borderWidth: 2.5, tension: 0.3, pointRadius: 4, fill: true },
+        { label: 'Independent directors %', data: data.map(g => g.independent_directors_pct), borderColor: PALETTE.gAccent, backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, pointRadius: 3 },
+        { label: 'Ethics training %', data: data.map(g => g.ethics_training_completion_pct), borderColor: PALETTE.sage, backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, pointRadius: 3 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 10 } } },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0 }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: PALETTE.mute, font: { size: 9, family: "'JetBrains Mono', monospace" } } },
+        y: { beginAtZero: true, max: 100, grid: { color: PALETTE.line }, ticks: { color: PALETTE.mute, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+// ========== Suppliers Chart ==========
+function renderSuppliers() {
+  const data = DATA.governance_by_quarter;
+  const quarters = data.map(g => g.quarter);
+
+  if (charts.suppliers) charts.suppliers.destroy();
+  charts.suppliers = new Chart(document.getElementById('suppliersChart'), {
+    data: {
+      labels: quarters,
+      datasets: [
+        { type: 'bar', label: 'Suppliers audited %', data: data.map(g => g.suppliers_audited_pct), backgroundColor: PALETTE.g+'B0', borderWidth: 0, yAxisID: 'y', order: 2 },
+        { type: 'line', label: 'Corruption incidents', data: data.map(g => g.corruption_incidents), borderColor: PALETTE.alert, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 5, yAxisID: 'y1', order: 1 },
+        { type: 'line', label: 'Cybersecurity incidents', data: data.map(g => g.cybersecurity_incidents), borderColor: PALETTE.warn, backgroundColor: 'transparent', borderWidth: 2.5, tension: 0.3, pointRadius: 4, yAxisID: 'y1', order: 1, borderDash: [4,3] },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 10 } } },
+        tooltip: { backgroundColor: PALETTE.ink, padding: 10, cornerRadius: 0 }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: PALETTE.mute, font: { size: 9, family: "'JetBrains Mono', monospace" } } },
+        y: { position: 'left', beginAtZero: true, max: 100, grid: { color: PALETTE.line }, ticks: { color: PALETTE.g, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: v => v + '%' } },
+        y1: { position: 'right', beginAtZero: true, max: 5, grid: { display: false }, ticks: { color: PALETTE.alert, font: { size: 10, family: "'JetBrains Mono', monospace" }, stepSize: 1 } }
+      }
+    }
+  });
+}
+
+// ========== TARGETS TRACKER (SIGNATURE) ==========
+function renderTargets() {
+  const targets = DATA.esg_targets;
+  const now = new Date();
+  const yearsTotal = (2030 - 2023); // 7 years
+  const yearsElapsed = 2025 - 2023; // 2 years by now
+  const expectedProgress = yearsElapsed / yearsTotal;
+
+  document.getElementById('targetsBody').innerHTML = targets.map(t => {
+    // For "increase" targets (negative reduction_pct means target is higher)
+    const isIncrease = t.reduction_pct < 0;
+
+    // Simulated current value (between baseline and target, based on status)
+    let currentValue;
+    if (t.status === 'On track') {
+      currentValue = t.baseline_value + (t.target_value - t.baseline_value) * (expectedProgress + 0.05);
+    } else {  // At risk
+      currentValue = t.baseline_value + (t.target_value - t.baseline_value) * (expectedProgress - 0.08);
+    }
+
+    // Progress % toward target
+    const delta = Math.abs(t.target_value - t.baseline_value);
+    const achieved = Math.abs(currentValue - t.baseline_value);
+    const progress = Math.min(100, achieved / delta * 100);
+    const expectedProgressPct = expectedProgress * 100;
+
+    const statusClass = t.status === 'On track' ? 'good' : 'warn';
+
+    return `
+      <div class="target-row cat-${t.category}">
+        <div class="target-pillar">${t.category}</div>
+        <div>
+          <div class="target-kpi-name">${t.kpi}</div>
+          <div class="target-framework">${t.framework} · ${t.baseline_value}${t.unit} → ${t.target_value}${t.unit}</div>
+        </div>
+        <div class="target-progress-bar">
+          <div class="target-progress-fill ${statusClass}" style="width: ${progress.toFixed(0)}%">${progress.toFixed(0)}%</div>
+          <div class="target-progress-target" style="left: ${expectedProgressPct.toFixed(0)}%"></div>
+        </div>
+        <div class="target-status ${statusClass}">${t.status.toUpperCase()}</div>
+        <div class="target-years">${t.baseline_year} → ${t.target_year}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ========== RISKS ==========
+function renderRisks() {
+  const risks = DATA.esg_risks;
+  const impactClass = (val) => {
+    if (val === 'Very High') return 'veryhigh';
+    if (val === 'High') return 'high';
+    if (val === 'Medium') return 'medium';
+    return 'low';
+  };
+  const categoryKey = (cat) => cat.substring(0, 1);  // E, S, G
+
+  document.getElementById('riskBody').innerHTML = risks.map(r => `
+    <tr>
+      <td><span class="cat-pill cat-${categoryKey(r.category)}">${r.category}</span></td>
+      <td><div class="risk-name">${r.risk_name}</div></td>
+      <td><span class="impact-pill ${impactClass(r.likelihood)}">${r.likelihood}</span></td>
+      <td><span class="impact-pill ${impactClass(r.impact)}">${r.impact}</span></td>
+      <td>${r.trend === 'Increasing' ? '↑ ' : r.trend === 'Decreasing' ? '↓ ' : '→ '}${r.trend}</td>
+      <td style="font-size: 11px;">${r.mitigation}</td>
+    </tr>
+  `).join('');
+}
+
+// ========== Facility Table ==========
+function renderFacilityTable() {
+  const rows = [...DATA.by_facility].slice(0, 10);
+  document.getElementById('facilityBody').innerHTML = rows.map(r => {
+    const renewClass = r.renewable_pct_avg >= 30 ? 'good' : r.renewable_pct_avg >= 10 ? 'warn' : 'alert';
+    return `
+      <tr>
+        <td><div class="item-name">${r.facility_name}</div></td>
+        <td style="font-size: 11px;">${r.facility_type}</td>
+        <td><span class="cat-pill cat-E">${r.region}</span></td>
+        <td class="num">${fmtInt(r.employees)}</td>
+        <td class="num" style="color: var(--alert); font-weight: 700;">${fmtInt(r.total)}</td>
+        <td class="num">${fmtInt(r.scope1)}</td>
+        <td class="num">${fmtInt(r.scope2)}</td>
+        <td class="num">${fmtInt(r.scope3)}</td>
+        <td class="num">${r.intensity_per_emp.toFixed(0)}</td>
+        <td class="num"><span class="kpi-badge ${renewClass}">${r.renewable_pct_avg}%</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
